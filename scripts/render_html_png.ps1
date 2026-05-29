@@ -29,24 +29,31 @@ if (Test-Path -LiteralPath $outPath) {
   Remove-Item -LiteralPath $outPath -Force
 }
 
-$profile = Join-Path $outDir "browser-profile"
+$profile = Join-Path ([System.IO.Path]::GetTempPath()) ("one-page-explainer-browser-profile-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $profile | Out-Null
 
 $fileUrl = "file:///" + ($htmlPath -replace "\\", "/")
 $previousErrorActionPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
-& $browser `
-  --headless=new `
-  --no-sandbox `
-  --disable-gpu `
-  --hide-scrollbars `
-  --allow-file-access-from-files `
-  --user-data-dir="$profile" `
-  --window-size="$Width,$Height" `
-  --screenshot="$outPath" `
-  "$fileUrl" 2>&1 | Out-Null
-$browserExitCode = $LASTEXITCODE
-$ErrorActionPreference = $previousErrorActionPreference
+try {
+  & $browser `
+    --headless=new `
+    --no-sandbox `
+    --disable-gpu `
+    --hide-scrollbars `
+    --allow-file-access-from-files `
+    --user-data-dir="$profile" `
+    --window-size="$Width,$Height" `
+    --screenshot="$outPath" `
+    "$fileUrl" 2>&1 | Out-Null
+  $browserExitCode = $LASTEXITCODE
+}
+finally {
+  $ErrorActionPreference = $previousErrorActionPreference
+  if (Test-Path -LiteralPath $profile) {
+    Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
 
 Start-Sleep -Milliseconds 500
 if (-not (Test-Path -LiteralPath $outPath)) {
