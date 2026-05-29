@@ -1,0 +1,19 @@
+# Browser render temp profiles
+browser-profile/
+chrome-profile/
+**/browser-profile/
+**/chrome-profile/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+
+# Optional local exports
+dist/
+tmp/
